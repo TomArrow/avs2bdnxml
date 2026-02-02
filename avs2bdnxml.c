@@ -1063,7 +1063,19 @@ int main (int argc, char *argv[])
 	if (!have_fps)
 	{
 		fprintf(stderr, "Error: Invalid framerate (%s).\n", frame_rate);
-		return 1;
+
+		// dont be so obsessive cmon. lets accept round framerates.
+		if (!strstr(frame_rate, ".")) { // this is rly dumb and cringe but eh.
+			fps = atoi(frame_rate);
+			drop_frame = "false"; // ??
+			fps_num = fps * 1000;
+			fps_den = 1000;
+			have_fps = 1;
+			fprintf(stderr, "Error: Forcing framerate as: %d.\n", fps);
+		}
+		else {
+			return 1;
+		}
 	}
 
 	/* Get timecode offset. */

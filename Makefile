@@ -1,4 +1,4 @@
-CC=i586-mingw32msvc-gcc
+CC=gcc
 CFLAGS=-O3 -Iinc/ -Wall -DLE_ARCH
 LDFLAGS=-lpng -lz -lvfw32 -Llib/ -liberty
 OBJS=avs2bdnxml.o auto_split.o palletize.o sup.o sort.o ass.o
