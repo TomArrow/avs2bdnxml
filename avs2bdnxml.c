@@ -449,10 +449,12 @@ void write_png(char *dir, int file_id, uint8_t *image, int w, int h, int graphic
 	fclose(fh);
 }
 
+#if !__x86_64__
 extern int asm_is_identical_sse2 (stream_info_t *s_info, char *img, char *img_old);
 extern int asm_is_empty_sse2 (stream_info_t *s_info, char *img);
 extern void asm_zero_transparent_sse2 (stream_info_t *s_info, char volatile *img);
 extern void asm_swap_rb_sse2 (stream_info_t *s_info, char volatile *img, char volatile *out);
+#endif
 
 int is_identical_c (stream_info_t *s_info, char *img, char *img_old)
 {
@@ -513,7 +515,7 @@ void swap_rb_c (stream_info_t *s_info, char *img, char *out)
 		out += 4;
 	}
 }
-
+#if !__x86_64__
 int detect_sse2 ()
 {
 	static int detection = -1;
@@ -542,36 +544,45 @@ int detect_sse2 ()
 
 	return detection;
 }
+#endif
 
 int is_identical (stream_info_t *s_info, char *img, char *img_old)
 {
+#if !__x86_64__
 	if (detect_sse2())
 		return asm_is_identical_sse2(s_info, img, img_old);
 	else
+#endif
 		return is_identical_c(s_info, img, img_old);
 }
 
 int is_empty (stream_info_t *s_info, char *img)
 {
+#if !__x86_64__
 	if (detect_sse2())
 		return asm_is_empty_sse2(s_info, img);
 	else
+#endif
 		return is_empty_c(s_info, img);
 }
 
 void zero_transparent (stream_info_t *s_info, char *img)
 {
+#if !__x86_64__
 	if (detect_sse2())
 		return asm_zero_transparent_sse2(s_info, img);
 	else
+#endif
 		return zero_transparent_c(s_info, img);
 }
 
 void swap_rb (stream_info_t *s_info, char *img, char *out)
 {
+#if !__x86_64__
 	if (detect_sse2())
 		return asm_swap_rb_sse2(s_info, img, out);
 	else
+#endif
 		return swap_rb_c(s_info, img, out);
 }
 
@@ -1080,9 +1091,10 @@ int main (int argc, char *argv[])
 
 	/* Get timecode offset. */
 	to = parse_tc(t_offset, fps);
-
+#if !__x86_64__
 	/* Detect CPU features */
 	detect_sse2();
+#endif
 
 	/* Get video info and allocate buffer */
 	if (open_file_avis(avs_filename, &avis_hnd, s_info))
